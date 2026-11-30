@@ -10,6 +10,8 @@ proxies:
   reality-opts:
     public-key: gU7SJf3S8KIkiBfA5M_JywPXnPDd8HLaCwMi0gZ3MXE
     short-id: ac116a77
+    support-x25519mlkem768: true
+  client-fingerprint: chrome
 - name: db-CF
   type: vless
   server: db.1983723.xyz
