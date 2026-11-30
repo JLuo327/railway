@@ -10,7 +10,7 @@ proxies:
   reality-opts:
     public-key: gU7SJf3S8KIkiBfA5M_JywPXnPDd8HLaCwMi0gZ3MXE
     short-id: ac116a77
-  fingerprint: chrome
+  client-fingerprint: chrome
 - name: db-CF
   type: vless
   server: db.1983723.xyz
@@ -23,7 +23,7 @@ proxies:
     path: /vless
     headers:
       Host: db.1983723.xyz
-  fingerprint: chrome
+  client-fingerprint: chrome
 proxy-groups:
 - name: PROXY
   type: select
