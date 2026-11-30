@@ -1,60 +1,34 @@
-# Clash / Mihomo 订阅（YAML 格式）
-# 订阅地址：https://raw.githubusercontent.com/JLuo327/railway/main/sub/clash.yaml
 proxies:
-  - name: "ASCA-vmess"
-    type: vmess
-    server: 2600:70ff:b8c1:1::504
-    port: 18080
-    uuid: 10ec2a11-4037-4581-a296-0dfd79aa3832
-    alterId: 0
-    cipher: auto
-    network: tcp
-  - name: "Railway-新加坡"
-    type: vmess
-    server: us.1983723.xyz
-    port: 443
-    uuid: 3e2356e6-6325-459d-b9bf-c05625042452
-    alterId: 0
-    cipher: auto
-    network: ws
-    tls: true
-    servername: us.1983723.xyz
-    ws-opts:
-      path: /tk-rail
-      headers:
-        Host: us.1983723.xyz
-  - name: "db-美国"
-    type: vless
-    server: 93.127.143.131
-    port: 10075
-    uuid: 38193d6d-a844-4dae-8a3b-70cb37b385b7
-    network: tcp
-    tls: true
-    servername: apple.com
-    reality-opts:
-      public-key: gU7SJf3S8KIkiBfA5M_JywPXnPDd8HLaCwMi0gZ3MXE
-      short-id: ac116a77
-    fingerprint: chrome
-  - name: "db-CF"
-    type: vless
-    server: db.1983723.xyz
-    port: 443
-    uuid: 38193d6d-a844-4dae-8a3b-70cb37b385b7
-    network: ws
-    tls: true
-    servername: db.1983723.xyz
-    ws-opts:
-      path: /vless
-      headers:
-        Host: db.1983723.xyz
-    fingerprint: chrome
+- name: db-美国
+  type: vless
+  server: 93.127.143.131
+  port: 10075
+  uuid: 38193d6d-a844-4dae-8a3b-70cb37b385b7
+  network: tcp
+  tls: true
+  servername: apple.com
+  reality-opts:
+    public-key: gU7SJf3S8KIkiBfA5M_JywPXnPDd8HLaCwMi0gZ3MXE
+    short-id: ac116a77
+  fingerprint: chrome
+- name: db-CF
+  type: vless
+  server: db.1983723.xyz
+  port: 443
+  uuid: 38193d6d-a844-4dae-8a3b-70cb37b385b7
+  network: ws
+  tls: true
+  servername: db.1983723.xyz
+  ws-opts:
+    path: /vless
+    headers:
+      Host: db.1983723.xyz
+  fingerprint: chrome
 proxy-groups:
-  - name: "PROXY"
-    type: select
-    proxies:
-      - "ASCA-vmess"
-      - "Railway-新加坡"
-      - "db-美国"
-      - "db-CF"
+- name: PROXY
+  type: select
+  proxies:
+  - db-美国
+  - db-CF
 rules:
-  - MATCH,PROXY
+- MATCH,PROXY
