@@ -1,63 +1,14 @@
-# =====================================================================
-# Clash / mihomo / FlClash 订阅 —— ASCA + Railway（国内分流）
-# 更新：2026-11-06 02:25 CST（Railway 改为新加坡 VMess+WS；hy2 已删）
-# 【Railway 额度】$5.00（Trial 至 2026-12-05）→ 之后 Free $1/月，固定 ≈$0.60/月 + 流量 $0.05/GB
-# 【ASCA】ASCS Cloud · Onoway AB · 1 Gbps 对称光纤；纯 IPv6 出口，额度以 ASCS 面板为准
-# 注意：Railway 服务已迁到 sin（新加坡）；自定义域 us.1983723.xyz 的 CNAME 已恢复（ujybmwza.up.railway.app，DNS only）
-# =====================================================================
-mixed-port: 7890
-allow-lan: false
-mode: rule
-log-level: info
-ipv6: true
-external-controller: 127.0.0.1:9090
-unified-delay: true
-tcp-concurrent: true
-global-client-fingerprint: chrome
-geodata-mode: true
-geo-auto-update: true
-geo-update-interval: 24
-geox-url:
-  geoip: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat"
-  geosite: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat"
-  mmdb: "https://testingcf.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/country.mmdb"
-profile:
-  store-selected: true
-  store-fake-ip: true
-
-dns:
-  enable: true
-  ipv6: true
-  enhanced-mode: fake-ip
-  fake-ip-range: 198.18.0.1/16
-  fake-ip-filter:
-    - "*.lan"
-    - "*.local"
-    - "localhost.ptlogin2.qq.com"
-  default-nameserver:
-    - 223.5.5.5
-    - 119.29.29.29
-  nameserver:
-    - "https://223.5.5.5/dns-query"
-    - "https://doh.pub/dns-query"
-  proxy-server-nameserver:
-    - "https://223.5.5.5/dns-query"
-  nameserver-policy:
-    "geosite:cn,private":
-      - "https://223.5.5.5/dns-query"
-      - "https://doh.pub/dns-query"
-
+# Clash / Mihomo 订阅（YAML 格式）
+# 订阅地址：https://raw.githubusercontent.com/JLuo327/railway/main/sub/clash.yaml
 proxies:
-  # VMess over TCP（明文，无 TLS；仅 IPv6 目标可达）
   - name: "ASCA-vmess"
     type: vmess
-    server: "2600:70ff:b8c1:1::504"
+    server: 2600:70ff:b8c1:1::504
     port: 18080
-    uuid: "10ec2a11-4037-4581-a296-0dfd79aa3832"
+    uuid: 10ec2a11-4037-4581-a296-0dfd79aa3832
     alterId: 0
     cipher: auto
-    udp: true
-
+    network: tcp
   - name: "Railway-新加坡"
     type: vmess
     server: us.1983723.xyz
@@ -65,50 +16,45 @@ proxies:
     uuid: 3e2356e6-6325-459d-b9bf-c05625042452
     alterId: 0
     cipher: auto
-    udp: true
+    network: ws
     tls: true
     servername: us.1983723.xyz
-    client-fingerprint: chrome
-    network: ws
     ws-opts:
-      path: "/tk-rail"
+      path: /tk-rail
       headers:
         Host: us.1983723.xyz
-
+  - name: "db-美国"
+    type: vless
+    server: 93.127.143.131
+    port: 10075
+    uuid: 38193d6d-a844-4dae-8a3b-70cb37b385b7
+    network: tcp
+    tls: true
+    servername: apple.com
+    reality-opts:
+      public-key: gU7SJf3S8KIkiBfA5M_JywPXnPDd8HLaCwMi0gZ3MXE
+      short-id: ac116a77
+    fingerprint: chrome
+  - name: "db-CF"
+    type: vless
+    server: db.1983723.xyz
+    port: 443
+    uuid: 38193d6d-a844-4dae-8a3b-70cb37b385b7
+    network: ws
+    tls: true
+    servername: db.1983723.xyz
+    ws-opts:
+      path: /vless
+      headers:
+        Host: db.1983723.xyz
+    fingerprint: chrome
 proxy-groups:
-  - name: "节点选择"
+  - name: "PROXY"
     type: select
     proxies:
       - "ASCA-vmess"
       - "Railway-新加坡"
-      - DIRECT
-  - name: "国内直连"
-    type: select
-    proxies:
-      - DIRECT
-      - "节点选择"
-  - name: "国外网站"
-    type: select
-    proxies:
-      - "节点选择"
-      - DIRECT
-  - name: "漏网之鱼"
-    type: select
-    proxies:
-      - "节点选择"
-      - DIRECT
-
+      - "db-美国"
+      - "db-CF"
 rules:
-  # 私网直连用 CIDR 写死：GEOIP,private 依赖 geodata 里有 private 伪码，
-  # 不同版本/不同下载源的 GeoIP.dat 未必带，会整份配置 check failed
-  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
-  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
-  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
-  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
-  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
-  - IP-CIDR6,fe80::/10,DIRECT,no-resolve
-  - GEOSITE,private,DIRECT
-  - GEOSITE,cn,国内直连
-  - GEOIP,CN,国内直连,no-resolve
-  - GEOSITE,geolocation-!cn,国外网站
-  - MATCH,漏网之鱼
+  - MATCH,PROXY
