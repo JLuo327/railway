@@ -25,11 +25,25 @@ proxies:
     headers:
       Host: db.1983723.xyz
   client-fingerprint: chrome
+- name: nodaroo
+  type: vless
+  server: sectors-emerald-trio-webpage.trycloudflare.com
+  port: 443
+  uuid: 997c1700-b768-4d37-9177-5657ca8aa2ff
+  network: ws
+  tls: true
+  servername: sectors-emerald-trio-webpage.trycloudflare.com
+  ws-opts:
+    path: /vless
+    headers:
+      Host: sectors-emerald-trio-webpage.trycloudflare.com
+  client-fingerprint: chrome
 proxy-groups:
 - name: PROXY
   type: select
   proxies:
   - db-美国
   - db-CF
+  - nodaroo
 rules:
 - MATCH,PROXY
